@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>AI Chat Phone</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- PWA 全屏配置 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<div class="phone">
+  <div class="phone-inner">
+    <div class="screen">
+      <!-- 状态栏 -->
+      <div class="status-bar">
+        <span id="current-time">9:41</span>
+        <div class="status-icons">
+          <i class="fa fa-signal"></i>
+          <i class="fa fa-wifi"></i>
+          <i class="fa fa-battery-full"></i>
+        </div>
+      </div>
+
+      <!-- 主页 -->
+      <div id="home-page" class="page active">
+        <div class="top-banner">
+          <div id="banner-avatar-box" class="banner-avatar">
+            <img id="banner-avatar-img" class="hidden">
+            <div id="banner-avatar-placeholder"><i class="fa fa-user"></i></div>
+          </div>
+          <div class="banner-username" id="banner-username">ovo</div>
+          <input type="file" id="banner-avatar-input" class="hidden" accept="image/*">
+        </div>
+        <div class="row">
+          <div class="grid4">
+            <button id="settings-btn"><div class="icon-box"><i class="fa fa-cog"></i></div><span>设置</span></button>
+            <button id="to-chat-btn"><div class="icon-box"><i class="fa fa-comments"></i></div><span>对话</span></button>
+            <button id="world-book-btn"><div class="icon-box"><i class="fa fa-th-large"></i></div><span>世界书</span></button>
+            <button><div class="icon-box"><i class="fa fa-star"></i></div><span>美化</span></button>
+          </div>
+          <div class="pic-item">
+            <div class="pic-box" id="top-img-box" onclick="document.getElementById('top-img-input').click()">
+  <img id="top-img" class="hidden">
+  <div class="placeholder"><i class="fa fa-camera"></i><span>点击上传</span></div>
+</div>
+            <div class="custom-text" id="top-custom-text">❄tietie</div>
+            <input type="file" id="top-img-input" class="hidden" accept="image/*">
+          </div>
+        </div>
+        <div class="row">
+          <div class="pic-item">
+            <div class="pic-box" id="bottom-img-box">
+              <img id="bottom-img" class="hidden">
+              <div class="placeholder"><i class="fa fa-camera"></i><span>点击上传</span></div>
+            </div>
+            <div class="custom-text italic" id="bottom-custom-text">lucky day</div>
+            <input type="file" id="bottom-img-input" class="hidden" accept="image/*">
+          </div>
+          <div class="grid4">
+            <button><div class="icon-box"><i class="fa fa-file-text"></i></div><span>邮件</span></button>
+            <button><div class="icon-box"><i class="fa fa-user"></i></div><span>档案</span></button>
+            <button><div class="icon-box"><i class="fa fa-calendar"></i></div><span>日历</span></button>
+            <button><div class="icon-box"><i class="fa fa-heart"></i></div><span>空间</span></button>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn active" data-nav="home"><div class="nav-icon"><i class="fa fa-home"></i></div><span>购物</span></button>
+          <button class="nav-btn" data-nav="chat"><div class="nav-icon"><i class="fa fa-comments"></i></div><span>论坛</span></button>
+          <button class="nav-btn" data-nav="settings"><div class="nav-icon"><i class="fa fa-cog"></i></div><span>手机</span></button>
+        </div>
+      </div>
+
+      <!-- 聊天页面（微信风格） -->
+      <div id="chat-page" class="page">
+        <div id="chat-views-container" style="flex: 1; display: flex; flex-direction: column;">
+          <!-- 会话列表 -->
+          <div id="conversation-list-view" class="chat-view active-view">
+            <div class="chat-header">
+              <button class="back-btn" data-back="home"><i class="fa fa-arrow-left"></i></button>
+              <span>微信</span>
+              <button id="new-conversation-btn" class="header-btn"><i class="fa fa-plus"></i></button>
+            </div>
+            <div class="conversation-list" id="conversation-list"></div>
+          </div>
+
+                    <!-- 聊天详情 -->
+          <div id="chat-detail-view" class="chat-view">
+            <div class="chat-header">
+              <button id="back-to-list-btn" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+              <span id="chat-detail-title">AI 助手</span>
+              <button id="chat-menu-btn" class="header-btn"><i class="fa fa-bars"></i></button>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-area">
+              <button id="plus-btn" class="input-btn"><i class="fa fa-plus"></i></button>
+              <button id="magic-btn" class="input-btn"><i class="fa fa-magic"></i></button>
+              <textarea id="chat-input" placeholder="输入消息..." rows="1"></textarea>
+              <button id="send-btn"><i class="fa fa-paper-plane"></i></button>
+            </div>
+            <!-- 加号扩展面板 -->
+            <div id="plus-panel" class="plus-panel" style="display: none;">
+              <button class="panel-item" data-action="emoji"><i class="fa fa-smile-o"></i><span>表情</span></button>
+              <button class="panel-item" data-action="image"><i class="fa fa-camera"></i><span>图片</span></button>
+              <button class="panel-item" data-action="hongbao"><i class="fa fa-money"></i><span>红包</span></button>
+              <button class="panel-item" data-action="transfer"><i class="fa fa-exchange"></i><span>转账</span></button>
+            </div>
+            <!-- 表情面板（保留，用于加号面板调用） -->
+            <div id="emoji-panel" class="emoji-panel" style="display: none;">
+              <div class="emoji-row">
+                <span class="emoji">😀</span> <span class="emoji">😎</span> <span class="emoji">🥰</span>
+                <span class="emoji">😭</span> <span class="emoji">😡</span> <span class="emoji">👍</span>
+                <span class="emoji">🎉</span> <span class="emoji">❤️</span> <span class="emoji">🔥</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 通讯录视图 -->
+          <div id="contacts-view" class="chat-view">
+            <div class="chat-header"><span>通讯录</span><div style="width:48px"></div></div>
+            <div class="contacts-list">
+              <div class="contact-item"><i class="fa fa-user-circle"></i><span>张三</span></div>
+              <div class="contact-item"><i class="fa fa-user-circle"></i><span>李四</span></div>
+            </div>
+          </div>
+
+          <!-- 发现视图 -->
+          <div id="discover-view" class="chat-view">
+            <div class="chat-header"><span>发现</span><div style="width:48px"></div></div>
+            <div class="discover-list">
+              <div class="discover-item" data-action="moments"><i class="fa fa-circle-o"></i><span>朋友圈</span></div>
+              <div class="discover-item"><i class="fa fa-qrcode"></i><span>扫一扫</span></div>
+            </div>
+          </div>
+
+          <!-- 我视图 -->
+          <div id="me-view" class="chat-view">
+            <div class="chat-header"><span>My</span><div style="width: 48px"></div></div>
+            <div class="me-info">
+              <div class="me-avatar"><i class="fa fa-user-circle fa-3x"></i></div>
+              <div class="me-name">我的昵称</div>
+              <div class="me-desc">微信号：tietie520</div>
+            </div>
+            <div class="me-options">
+              <div class="me-option"><i class="fa fa-photo"></i><span>相册</span></div>
+              <div class="me-option"><i class="fa fa-heart"></i><span>收藏</span></div>
+              <div class="me-option" data-action="mask">
+                <i class="fa fa-id-card"></i><span>面具</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部 TabBar -->
+        <div class="wechat-tabbar">
+          <button class="tab-btn active" data-tab="wechat"><i class="fa fa-wechat"></i><span>微信</span></button>
+          <button class="tab-btn" data-tab="contacts"><i class="fa fa-address-book"></i><span>通讯录</span></button>
+          <button class="tab-btn" data-tab="discover"><i class="fa fa-compass"></i><span>发现</span></button>
+          <button class="tab-btn" data-tab="me"><i class="fa fa-user"></i><span>我</span></button>
+        </div>
+      </div>
+
+      <!-- 设置页面 -->
+      <div id="settings-page" class="page">
+        <div class="settings-header">
+          <button class="back-btn" data-back="home"><i class="fa fa-arrow-left"></i></button>
+          <span>设置</span>
+          <div style="width:24px"></div>
+        </div>
+        <div class="settings-list">
+          <div class="setting-item" id="api-settings-item">
+            <span>API设置</span>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+          <div class="setting-item" id="data-manager-item">
+            <span>数据管理</span>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+          <div class="setting-item">
+            <span>隐藏时间栏</span>
+            <label class="switch">
+              <input type="checkbox" id="hide-statusbar-switch">
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 数据管理页面 -->
+      <div id="data-manager-page" class="page">
+        <div class="settings-header">
+          <button id="data-manager-back" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+          <span>数据管理</span>
+          <div style="width:24px"></div>
+        </div>
+        <div class="settings-list">
+          <div class="setting-item">
+            <span>导出数据</span>
+            <button id="export-data-btn" class="data-action-btn">导出</button>
+          </div>
+          <div class="setting-item">
+            <span>导入数据</span>
+            <button id="import-data-btn" class="data-action-btn">导入</button>
+            <input type="file" id="import-file-input" accept=".json" style="display:none;">
+          </div>
+          <div class="setting-item">
+            <span>清除所有数据</span>
+            <button id="clear-all-data-btn" class="danger-btn">清除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- API设置页面 -->
+      <div id="api-settings-page" class="page">
+        <div class="settings-header">
+          <button id="api-settings-back" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+          <span>API设置</span>
+          <div style="width:24px"></div>
+        </div>
+        <div class="settings-list">
+          <div class="setting-item">
+            <span>API Key</span>
+            <input type="password" id="api-key" placeholder="sk-xxx" autocomplete="off">
+          </div>
+          <div class="setting-item">
+            <span>Base URL</span>
+            <input type="text" id="api-base-url" placeholder="https://api.openai.com/v1" value="https://api.openai.com/v1">
+          </div>
+          <div class="setting-item">
+            <span>模型</span>
+            <div style="flex:1; display:flex; gap:8px;">
+              <select id="api-model-select" style="flex:1; padding:8px; border-radius:20px; border:1px solid #ddd;"></select>
+              <button id="api-fetch-models" class="data-action-btn" style="padding:8px 12px;">获取列表</button>
+            </div>
+            <input type="text" id="api-model-custom" placeholder="或手动输入模型名称" style="margin-top:8px; width:100%;">
+          </div>
+          <div class="setting-item">
+            <span>温度 (Temperature)</span>
+            <input type="range" id="api-temperature" min="0" max="2" step="0.01" value="1.0" style="flex:1;">
+            <span id="temp-value" style="width:40px; text-align:center;">1.0</span>
+          </div>
+          <div class="setting-item">
+            <button id="api-test-btn" class="data-action-btn">测试连接</button>
+            <button id="api-save-btn" class="data-action-btn">保存配置</button>
+          </div>
+          <div id="api-status" class="status-message"></div>
+        </div>
+      </div>
+
+      <!-- 朋友圈页面 -->
+      <div id="moments-page" class="page">
+        <div class="moments-cover" id="moments-cover">
+          <img id="cover-img" src="" alt="封面">
+          <div class="cover-overlay"></div>
+          <button id="moments-back-btn" class="cover-back-btn"><i class="fa fa-arrow-left"></i></button>
+          <div class="cover-camera-btn" id="moments-publish-btn"><i class="fa fa-camera"></i></div>
+        </div>
+        <div class="moments-profile">
+          <div class="profile-avatar" id="moments-avatar">
+            <img id="profile-avatar-img" src="">
+            <div class="avatar-edit-btn" id="edit-avatar-btn"><i class="fa fa-camera"></i></div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-nickname" id="profile-nickname">我的昵称</div>
+            <div class="profile-signature" id="profile-signature">个性签名</div>
+          </div>
+        </div>
+        <div class="moments-list" id="moments-list"></div>
+        <div id="publish-modal" style="display: none; position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+          <div style="background:#fff; width:90%; border-radius:12px; padding:16px;">
+            <textarea id="publish-text" placeholder="说点什么..." rows="3" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px;"></textarea>
+            <div id="publish-cards-preview" style="display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;"></div>
+            <button id="publish-add-card" style="background:#f0f0f0; border:none; padding:8px 12px; border-radius:20px; margin-right:8px;">+ 添加文字卡片</button>
+            <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:16px;">
+              <button id="publish-cancel" style="border:none; background:#eee; padding:8px 16px; border-radius:20px;">取消</button>
+              <button id="publish-confirm" style="border:none; background:#758291; color:#fff; padding:8px 16px; border-radius:20px;">发送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 添加好友页面 -->
+      <div id="new-friend-page" class="page">
+        <div class="friend-header">
+          <button id="friend-back-btn" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+          <span>添加好友</span>
+          <button id="friend-save-btn" class="save-btn">保存</button>
+        </div>
+        <div class="friend-form">
+          <div class="form-item avatar-item">
+            <div class="avatar-label">自定义头像</div>
+            <div class="avatar-picker" id="friend-avatar-picker">
+              <img id="friend-avatar-img" src="" alt="头像">
+              <div class="avatar-placeholder"><i class="fa fa-user-circle"></i></div>
+              <button type="button" id="upload-avatar-btn" class="upload-btn">选择图片</button>
+              <input type="file" id="friend-avatar-input" accept="image/*" style="display:none;">
+            </div>
+          </div>
+          <div class="form-item">
+            <label>角色名字 <span class="required">*</span></label>
+            <input type="text" id="friend-name" placeholder="例如：小助手" maxlength="20">
+          </div>
+          <div class="form-item">
+            <label>备注</label>
+            <input type="text" id="friend-note" placeholder="给好友起个备注名（选填）">
+          </div>
+          <div class="form-item">
+            <label>人物设定</label>
+            <textarea id="friend-persona" rows="3" placeholder="描述角色的性格、背景等（选填）"></textarea>
+          </div>
+          <div class="form-item">
+            <label>开场白</label>
+            <textarea id="friend-greeting" rows="2" placeholder="添加后角色说的第一句话（选填）"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 面具页面 -->
+      <div id="mask-page" class="page">
+        <div class="mask-header">
+          <button id="mask-back-btn" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+          <span>面具</span>
+          <button id="mask-add-btn" class="header-btn"><i class="fa fa-plus"></i></button>
+        </div>
+        <div class="mask-list" id="mask-list"></div>
+      </div>
+
+      <!-- 聊天设置页面（独立） -->
+      <div id="chat-settings-page" class="page">
+        <div class="settings-header">
+          <button id="chat-settings-back" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+          <span>聊天设置</span>
+          <div style="width:24px"></div>
+        </div>
+        <div class="chat-settings-list">
+          <div class="chat-settings-item" id="role-setting-item">
+            <div class="item-icon"><i class="fa fa-user-circle-o"></i></div>
+            <div class="item-info">
+              <div class="item-title">当前对话的角色</div>
+              <div class="item-sub" id="role-name-display">AI 助手</div>
+            </div>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+          <div class="chat-settings-item" id="mask-setting-item">
+            <div class="item-icon"><i class="fa fa-id-card"></i></div>
+            <div class="item-info">
+              <div class="item-title">我的人设</div>
+              <div class="item-sub" id="current-mask-name">未选择</div>
+            </div>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+          <div class="chat-settings-item" id="bg-setting-item">
+            <div class="item-icon"><i class="fa fa-image"></i></div>
+            <div class="item-info">
+              <div class="item-title">聊天背景</div>
+              <div class="item-sub" id="bg-preview-text">默认背景</div>
+            </div>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+          <div class="chat-settings-item">
+            <div class="item-icon"><i class="fa fa-handshake-o"></i></div>
+            <div class="item-info">
+              <div class="item-title">角色主动邀请见面</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="invite-switch">
+              <span class="slider round"></span>
+            </label>
+          </div>
+          <div class="chat-settings-item">
+            <div class="item-icon"><i class="fa fa-phone"></i></div>
+            <div class="item-info">
+              <div class="item-title">通话记录</div>
+            </div>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+                    <div class="chat-settings-item">
+            <div class="item-icon"><i class="fa fa-language"></i></div>
+            <div class="item-info">
+              <div class="item-title">自动翻译</div>
+            </div>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+          <div class="chat-settings-item">
+            <div class="item-icon"><i class="fa fa-pencil-square-o"></i></div>
+            <div class="item-info">
+              <div class="item-title">角色自动发朋友圈</div>
+              <div class="item-sub" id="auto-post-freq-display">关闭</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="auto-post-switch">
+              <span class="slider round"></span>
+            </label>
+          </div>
+          <div class="chat-settings-item" id="auto-post-frequency-item" style="display: none;">
+            <div class="item-icon"><i class="fa fa-clock-o"></i></div>
+            <div class="item-info">
+              <div class="item-title">发圈频率</div>
+            </div>
+            <select id="auto-post-frequency" style="padding:6px; border-radius:12px; border:1px solid #ddd;">
+              <option value="15">每15分钟</option>
+              <option value="30" selected>每30分钟</option>
+              <option value="60">每小时</option>
+              <option value="120">每2小时</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <!-- ========= 世界书主面板 ========= -->
+<div id="world-page" class="page">
+  <div class="world-header">
+    <button id="world-back-btn" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+    <span>世界书</span>
+    <div style="width:40px"></div>
+  </div>
+  <div class="world-main">
+    <div class="world-entry-card" data-type="global">
+      <i class="fa fa-globe"></i>
+      <h3>全局世界书</h3>
+      <p>所有角色共享的知识</p>
+    </div>
+    <div class="world-entry-card" data-type="local">
+      <i class="fa fa-user-circle"></i>
+      <h3>局部世界书</h3>
+      <p>仅绑定角色读取</p>
+    </div>
+  </div>
+</div>
+
+<!-- 全局世界书列表页 -->
+<div id="global-world-page" class="page">
+  <div class="world-header">
+    <button id="global-back-btn" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+    <span>全局世界书</span>
+    <button id="global-add-btn" class="header-btn"><i class="fa fa-plus"></i></button>
+  </div>
+  <div class="world-list" id="global-world-list"></div>
+</div>
+
+<!-- 局部世界书列表页 -->
+<div id="local-world-page" class="page">
+  <div class="world-header">
+    <button id="local-back-btn" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+    <span>局部世界书</span>
+    <button id="local-add-btn" class="header-btn"><i class="fa fa-plus"></i></button>
+  </div>
+  <div class="world-list" id="local-world-list"></div>
+</div>
+
+    </div>
+  </div>
+</div>
+
+<script src="main.js"></script>
+<script src="chat.js"></script>
+<script src="settings.js"></script>
+<script src="moments.js"></script>
+<script src="mask.js"></script>
+<script src="world.js"></script>
+</body>
+</html>
